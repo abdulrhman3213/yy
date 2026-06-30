@@ -1,0 +1,485 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Doctor X - Unified Master Dashboard</title>
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#4caf50">
+    <style>
+        :root {
+            --bg-color: #121212;
+            --surface-color: #1e1e2f;
+            --container-bg: #1e1e1e;
+            --text-color: #e0e0e0;
+            --primary-color: #4caf50;
+            --danger-color: #f44336;
+            --accent-color: #2196f3;
+            --fomscu-color: #ff9800;
+            --custom-color: #9c27b0;
+            --pink-accent: #e91e63;
+            --success: #03dac6;
+            --warning: #cf6679;
+            --border-color: #333;
+            --border-radius: 8px;
+        }
+
+        body.pink-theme {
+            --bg-color: #2e0e1a;
+            --surface-color: #4a152e;
+            --container-bg: #2e0e1a;
+            --accent-color: #ff6b9e;
+            --primary-color: #e91e63;
+            --danger-color: #ff1744;
+            --fomscu-color: #ff9800;
+            --border-color: #6d1b40;
+            --text-color: #fce4ec;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            line-height: 1.6;
+            transition: background-color 0.5s ease;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 1100px;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .card {
+            background-color: var(--surface-color);
+            padding: 25px;
+            border-radius: var(--border-radius);
+            box-shadow: 0 4px 15px rgba(0,0,0,0.4);
+            transition: background-color 0.5s ease;
+        }
+
+        h1, h2, h3 { margin-top: 0; color: var(--text-color); }
+        h1 { text-align: center; color: var(--accent-color); margin-bottom: 5px; }
+
+        .time-header {
+            text-align: center; font-size: 1.1rem; color: #aaa;
+            padding: 15px; background: rgba(0,0,0,0.3); border-radius: var(--border-radius);
+            margin-bottom: 10px;
+        }
+        body.pink-theme .time-header { color: #fce4ec; }
+        
+        .clock-large { font-size: 2.2rem; font-weight: bold; color: var(--accent-color); margin: 5px 0;}
+
+        .progress-box { background: rgba(0,0,0,0.2); padding: 20px; border-radius: 8px; flex: 1; }
+        .progress-box h3 { display: flex; justify-content: space-between; margin-bottom: 5px; align-items: center;}
+        .usmle-title { color: var(--success); }
+        .fomscu-title { color: var(--fomscu-color); }
+        .progress-bar-container { width: 100%; height: 15px; background: rgba(0,0,0,0.5); border-radius: 10px; margin-top: 10px; overflow: hidden; }
+        .progress-bar-fill { height: 100%; transition: width 0.4s ease-in-out, background-color 0.4s ease; }
+        .fomscu-fill { background: var(--fomscu-color); }
+
+        #weekly-emoji { font-size: 1.1rem; background: rgba(0,0,0,0.3); padding: 2px 8px; border-radius: 12px; margin-left: 8px; display: inline-block;}
+        #overall-emoji { font-size: 1.3rem; background: rgba(0,0,0,0.3); padding: 4px 10px; border-radius: 12px; margin-left: 10px; display: inline-block; vertical-align: middle;}
+
+        .mini-bar {
+            width: 80px; height: 8px; background: rgba(0,0,0,0.5); border-radius: 4px;
+            display: inline-block; vertical-align: middle; margin-right: 8px; overflow: hidden;
+        }
+        .mini-bar-fill { height: 100%; background: var(--success); transition: width 0.4s ease-in-out; }
+
+        label { display: block; margin-bottom: 5px; font-weight: bold; color: #ccc;}
+        body.pink-theme label { color: #f8bbd0; }
+        
+        select, input[type="number"], input[type="text"] {
+            width: 100%; padding: 12px; margin-bottom: 15px;
+            background-color: rgba(0,0,0,0.2); border: 1px solid var(--border-color);
+            color: var(--text-color); border-radius: 6px; box-sizing: border-box; font-family: inherit;
+        }
+        select:focus, input:focus { outline: none; border-color: var(--accent-color); }
+
+        .input-group { display: flex; gap: 10px; margin-bottom: 15px; flex-wrap: wrap; }
+        .input-group input { margin-bottom: 0; flex: 1; }
+        .input-group button { margin-bottom: 0; }
+
+        .subtopic-input { display: none; }
+        optgroup { background-color: #1e1e2f; color: var(--accent-color); font-weight: bold; font-style: normal; }
+        option { background-color: #2c2c3e; color: #fff; }
+
+        .btn-group { display: flex; gap: 10px; }
+        button {
+            padding: 10px 15px; border: none; border-radius: 6px;
+            font-size: 1rem; font-weight: bold; cursor: pointer; transition: background 0.3s, transform 0.1s;
+        }
+        button:active { transform: scale(0.98); }
+        .btn-primary { background-color: var(--accent-color); color: #fff; }
+        .btn-primary:hover { background-color: #1976d2; }
+        body.pink-theme .btn-primary:hover { background-color: #d81b60; }
+        
+        .btn-start { background-color: var(--primary-color); color: #fff; }
+        .btn-start:hover { background-color: #45a049; }
+        body.pink-theme .btn-start:hover { background-color: #c2185b; }
+        
+        .btn-stop { background-color: var(--danger-color); color: #fff; }
+        .btn-stop:hover { background-color: #d32f2f; }
+        
+        .btn-custom { background-color: var(--custom-color); color: #fff; }
+        .btn-custom:hover { background-color: #7b1fa2; }
+        
+        .btn-reset { background: var(--warning); color: #fff; }
+        .btn-reset:hover { background: #b00020; }
+        
+        .btn-toggle { background: rgba(0,0,0,0.5); color: #fff; }
+        .btn-toggle:hover { background: rgba(0,0,0,0.7); }
+        
+        .delete-btn { background: var(--warning); color: white; padding: 6px 12px; margin-left: auto;}
+        
+        .timer-display { font-size: 3.5rem; text-align: center; margin: 15px 0; font-family: monospace; color: var(--primary-color); }
+
+        .table-wrapper { overflow-x: auto; }
+        table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 0.95rem; }
+        th, td { padding: 12px; text-align: left; border-bottom: 1px solid var(--border-color); }
+        th { background-color: rgba(0,0,0,0.3); }
+        tr:hover { background-color: rgba(0,0,0,0.1); }
+        .checkbox-cell { text-align: center; }
+        input[type="checkbox"] { transform: scale(1.3); cursor: pointer; }
+        
+        .row-pink td { background-color: rgba(233, 30, 99, 0.15); color: #ff80ab; border-bottom: 1px solid rgba(233, 30, 99, 0.3); font-weight: bold; }
+        .subtopic-row td { padding-left: 35px; font-size: 0.85rem; color: #bbb; background-color: rgba(0,0,0,0.15); border-bottom: 1px dashed var(--border-color);}
+        body.pink-theme .subtopic-row td { color: #f8bbd0; }
+        
+        .timestamp { font-size: 0.8rem; color: #888; margin-left: 10px; background: rgba(0,0,0,0.3); padding: 3px 6px; border-radius: 4px; }
+        body.pink-theme .timestamp { color: #f48fb1; }
+
+        .task-list { display: flex; flex-direction: column; gap: 10px; }
+        .task-item { display: flex; align-items: center; background: rgba(0,0,0,0.2); padding: 12px; border-radius: 6px; }
+
+        .grand-total { font-size: 2.5rem; text-align: center; color: var(--accent-color); margin: 10px 0 20px 0; font-weight: bold; }
+        .calendar-controls { display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px; background-color: rgba(0,0,0,0.2); padding: 10px; border-radius: var(--border-radius); }
+        .calendar-controls button { background-color: rgba(0,0,0,0.4); color: #fff; }
+        .calendar-controls button:hover { background-color: rgba(0,0,0,0.6); }
+        .calendar-month-title { font-size: 1.5rem; font-weight: bold; margin: 0; }
+        
+        .cal-header { display: grid; grid-template-columns: repeat(7, 1fr); gap: 8px; text-align: center; font-weight: bold; color: #aaa; margin-bottom: 5px; }
+        body.pink-theme .cal-header { color: #f8bbd0; }
+        
+        .calendar-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 8px; margin-top: 10px; }
+        .calendar-cell { padding: 10px; border-radius: 6px; text-align: center; color: #fff; text-shadow: 1px 1px 2px rgba(0,0,0,0.8); display: flex; flex-direction: column; justify-content: center; min-height: 60px; border: 1px solid rgba(255,255,255,0.1); cursor: pointer; transition: transform 0.2s; }
+        .calendar-cell:hover { transform: scale(1.05); border-color: #fff; }
+        .cal-day { font-size: 1.1rem; font-weight: bold; margin-bottom: 5px; }
+        .cal-time { font-size: 0.85rem; }
+
+        .modal-overlay { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background-color: rgba(0, 0, 0, 0.95); z-index: 9999; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 20px; box-sizing: border-box; }
+        .modal-box { background-color: var(--surface-color); padding: 30px; border-radius: var(--border-radius); max-width: 600px; width: 100%; box-shadow: 0 0 20px rgba(0,0,0,0.8); max-height: 90vh; overflow-y: auto; }
+        
+        #alarm-overlay h1 { color: var(--danger-color); font-size: 4rem; margin-bottom: 10px; animation: blink 1s infinite; }
+        #alarm-overlay p { color: #fff; font-size: 1.5rem; margin-bottom: 40px; }
+        .btn-stop-alarm { background-color: var(--danger-color); color: #fff; padding: 20px 40px; font-size: 2rem; border: 3px solid #fff; border-radius: 12px; cursor: pointer; box-shadow: 0 0 20px rgba(244, 67, 54, 0.6); }
+        .btn-stop-alarm:hover { background-color: #d32f2f; transform: scale(1.05); }
+
+        @keyframes blink { 0% { opacity: 1; } 50% { opacity: 0.5; } 100% { opacity: 1; } }
+
+        @media(min-width: 850px) {
+            .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+        }
+        
+        #faContentTableDiv { display: none; margin-bottom: 15px; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="time-header" id="clockHeader">
+        <h1>Doctor X - Master Dashboard</h1>
+        <div class="clock-large" id="current-time">00:00:00</div>
+        <div id="current-date">Loading date...</div>
+    </div>
+
+    <div class="grid-2">
+        <div class="card">
+            <h2>Workspace Status</h2>
+            <div id="study-zone-status" style="font-size: 1.1rem; margin-bottom: 5px;"><strong>Status:</strong> <span style="color: #f44336;">🔴 Offline</span></div>
+            <div id="zone-duration" style="font-size: 1.6rem; margin-bottom: 5px; font-family: monospace; font-weight: bold; color: #aaa;">Offline for: 0h 0m 0s</div>
+            <div id="last-active-time" style="color: #888; font-size: 0.9rem; margin-bottom: 15px;">Last toggle: Never</div>
+            <button id="toggle-zone-btn" class="btn-start" style="width: 100%; padding: 12px; font-size: 1.1rem; margin-bottom: 15px;" onclick="toggleStudyZone()">Enter Study Zone</button>
+            <h3 style="margin-top: 10px; margin-bottom: 5px; color: #aaa; font-size: 0.95rem;">Sessions History:</h3>
+            <div class="table-wrapper" style="max-height: 180px; overflow-y: auto;">
+                <table id="zone-history-table" style="font-size: 0.85rem; margin-top: 0;"></table>
+            </div>
+        </div>
+
+        <div class="card" style="display: flex; flex-direction: column; justify-content: center; gap: 20px;">
+            <div class="progress-box">
+                <h3 class="usmle-title">
+                    <span>USMLE (Weekly) <span id="weekly-emoji">🗽 (Loading)</span></span> 
+                    <span id="usmlePercent">0%</span>
+                </h3>
+                <div style="font-size: 0.9rem; color: #aaa;">Weekly Target: <span id="faCountWeekly">0</span> / 28 Pages</div>
+                <div class="progress-bar-container"><div class="progress-bar-fill" id="usmleBar" style="background: var(--danger-color);"></div></div>
+            </div>
+            <div class="progress-box">
+                <h3 class="fomscu-title"><span>FOMSCU (Daily)</span> <span id="fomscuPercent">0%</span></h3>
+                <div style="font-size: 0.9rem; color: #aaa;">Tasks: <span id="collegeCount">0</span> / <span id="collegeTotal">0</span></div>
+                <div class="progress-bar-container"><div class="progress-bar-fill fomscu-fill" id="fomscuBar"></div></div>
+            </div>
+        </div>
+    </div>
+
+    <div class="card">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px; flex-wrap: wrap; gap: 10px;">
+            <h2 style="margin: 0; display: flex; align-items: center;">First Aid Log & Progress <span id="overall-emoji">🗽 (Loading)</span></h2>
+            <button class="btn-toggle" onclick="toggleFATable()">📘 Toggle FA Module Progress</button>
+        </div>
+        <div id="faContentTableDiv">
+            <div class="table-wrapper">
+                <table id="refTable">
+                    <thead><tr><th>Subject / Module</th><th>Pages</th><th style="text-align:center;">Completed</th><th>Progress</th></tr></thead>
+                    <tbody id="refTableBody"></tbody>
+                </table>
+            </div>
+        </div>
+        <div class="input-group">
+            <input type="text" id="pageInput" placeholder="Enter FA page (e.g., 285) or range (e.g., 285-290)">
+            <button class="btn-primary" onclick="addFAPage()">Log Page</button>
+        </div>
+        <div class="table-wrapper" style="max-height: 350px; overflow-y: auto;">
+            <table id="faTable">
+                <thead>
+                    <tr><th>Page</th><th>Subject</th><th>Time Logged</th><th class="checkbox-cell">BnB</th><th class="checkbox-cell">Anki</th><th class="checkbox-cell">UWorld</th><th>Act</th></tr>
+                </thead>
+                <tbody id="faTableBody"></tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="card">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px;">
+            <h2 style="margin: 0;">Daily College Tasks (FOMSCU)</h2>
+            <button class="btn-reset" onclick="resetDailyTasks()">🔄 Reset New Day</button>
+        </div>
+        <div class="task-list" id="staticCollegeTasks"></div>
+        <h3 style="margin-top: 25px; font-size: 1.1rem; color: var(--fomscu-color);">Custom Daily Study</h3>
+        <div class="input-group">
+            <input type="text" id="customTaskInput" placeholder="Add custom FOMSCU task for today...">
+            <button style="background: var(--fomscu-color); color:#fff;" onclick="addCustomCollegeTask()">Add Task</button>
+        </div>
+        <div class="task-list" id="customCollegeTasks"></div>
+    </div>
+
+    <div class="grid-2">
+        <div class="card">
+            <h2>Work Block Timer</h2>
+            <label for="timer-category">Block Category</label>
+            <select id="timer-category"></select>
+            <select id="timer-subtopic" class="subtopic-input"><option value="">-- Select Topic/Subtopic --</option></select>
+            <label for="timer-minutes">Duration (Minutes)</label>
+            <input type="number" id="timer-minutes" min="1" value="25">
+            <div class="timer-display" id="timer-display">25:00</div>
+            <div class="btn-group">
+                <button class="btn-start" id="start-btn" onclick="startTimer()">Start</button>
+                <button class="btn-stop" id="stop-btn" onclick="stopTimer()" disabled>Stop</button>
+            </div>
+        </div>
+        <div class="card">
+            <h2>Manual Time Entry & Custom Categories</h2>
+            <label for="manual-category">Block Category</label>
+            <select id="manual-category"></select>
+            <select id="manual-subtopic" class="subtopic-input"><option value="">-- Select Topic/Subtopic --</option></select>
+            <label for="manual-minutes">Time Spent (Minutes)</label>
+            <input type="number" id="manual-minutes" min="1" placeholder="e.g., 60">
+            <button class="btn-primary" style="width: 100%; margin-bottom: 25px;" onclick="addManualTime()">Add Time to Report</button>
+            <h3 style="font-size: 1.1rem; border-top: 1px solid var(--border-color); padding-top: 15px;">Add Custom Category</h3>
+            <div class="input-group">
+                <input type="text" id="new-category-name" placeholder="e.g., Gym, Surgery Rounds">
+                <button class="btn-custom" onclick="addNewMissionCategory()">Add</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="card">
+        <h2>Mission Detailed Report</h2>
+        <div class="table-wrapper">
+            <table>
+                <thead><tr><th>Category / Subtopic</th><th>Today's Time</th><th>All-Time Total</th></tr></thead>
+                <tbody id="report-body"></tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="card">
+        <h2>Mission Heatmap Calendar</h2>
+        <div class="grand-total" id="grand-total-display">0h 0m</div>
+        <div class="calendar-controls">
+            <button onclick="prevMonth()">&#8592; Prev</button>
+            <h3 class="calendar-month-title" id="calendar-month-year">Month Year</h3>
+            <button onclick="nextMonth()">Next &#8594;</button>
+        </div>
+        <p style="font-size: 0.85rem; color: #ddd; text-align: center; background: rgba(0,0,0,0.2); padding: 10px; border-radius: 8px;">
+            <strong>Colors based ONLY on Core Studies:</strong><br><br>
+            <span style="color:#f44336;">■ 0h</span> &nbsp; <span style="color:#ff9800;">■ ≤ 2h</span> &nbsp; <span style="color:#fbc02d;">■ ≤ 4h</span> &nbsp; <span style="color:#4caf50;">■ ≤ 6h</span> &nbsp; <span style="color:#2196f3;">■ ≤ 8h</span> &nbsp; <span style="color:#9c27b0;">■ > 8h</span>
+        </p>
+        <div class="cal-header"><div>Sun</div><div>Mon</div><div>Tue</div><div>Wed</div><div>Thu</div><div>Fri</div><div>Sat</div></div>
+        <div class="calendar-grid" id="calendar-grid"></div>
+        <div style="text-align: center; margin-top: 15px;"><button class="btn-primary" onclick="goToCurrentMonth()">Back to Current Month</button></div>
+    </div>
+
+    <div class="card" style="padding: 0; overflow: hidden; height: 850px; background-color: #0f172a; border: 1px solid var(--border-color); display: flex; flex-direction: column;">
+        <h2 style="margin: 0; padding: 20px; text-align: center; color: #f8fafc; background: rgba(30, 41, 59, 0.7); border-bottom: 1px solid rgba(255, 255, 255, 0.1);">Sleep Recovery Tracker</h2>
+        <iframe id="sleep-tracker-frame" style="width: 100%; height: 100%; border: none; flex: 1;"></iframe>
+    </div>
+</div>
+
+<div id="alarm-overlay" class="modal-overlay">
+    <h1>TIME IS UP!</h1>
+    <p id="alarm-message">You have completed your block.</p>
+    <button class="btn-stop-alarm" onclick="dismissAlarm()">STOP ALARM & TAKE BREAK</button>
+</div>
+
+<div id="daily-report-overlay" class="modal-overlay">
+    <div class="modal-box">
+        <h2 id="daily-report-title" style="margin-top: 0; color: var(--accent-color);">Report for Day</h2>
+        <table style="margin-bottom: 20px;">
+            <thead><tr><th>Category / Subtopic</th><th>Time Spent</th></tr></thead>
+            <tbody id="daily-report-body"></tbody>
+        </table>
+        <button class="btn-reset" style="width: 100%; padding: 15px; font-size: 1.1rem;" onclick="closeDailyReport()">Close Report</button>
+    </div>
+</div>
+
+<textarea id="raw-sleep-code" style="display: none;">
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>body { font-family: sans-serif; background: #0f172a; color: white; }</style>
+</head>
+<body class="p-4"><div class="max-w-md mx-auto bg-slate-800 p-6 rounded-2xl"><h1 class="text-xl font-bold mb-4">Sleep Tracker</h1><input type="number" id="h" placeholder="h" class="w-16 p-2 bg-slate-900 rounded"><input type="number" id="m" placeholder="m" class="w-16 p-2 bg-slate-900 rounded"><button onclick="log()" class="bg-indigo-600 p-2 rounded">Log</button><div id="total" class="mt-4 text-2xl">0h 0m</div><ul id="list" class="mt-4 space-y-2"></ul></div><script>
+let data = JSON.parse(localStorage.getItem('rollingSleepData')) || [];
+function log() { let d = (parseInt(document.getElementById('h').value)||0)*60 + (parseInt(document.getElementById('m').value)||0); if(d>0) { data.push({id:Date.now(), dur:d, time:Date.now()}); localStorage.setItem('rollingSleepData', JSON.stringify(data)); render(); } }
+function rem(id) { data = data.filter(s=>s.id!=id); localStorage.setItem('rollingSleepData', JSON.stringify(data)); render(); }
+function render() { let t = data.reduce((a,c)=>a+c.dur,0); document.getElementById('total').innerText = Math.floor(t/60)+'h '+t%60+'m'; let l = document.getElementById('list'); l.innerHTML=''; data.forEach(s=>l.innerHTML+=`<li class="flex justify-between bg-slate-700 p-2 rounded">${Math.floor(s.dur/60)}h ${s.dur%60}m <button onclick="rem(${s.id})" class="text-red-400">X</button></li>`); }
+render();</script></body></html>
+</textarea>
+
+<script>
+    document.addEventListener("DOMContentLoaded", () => {
+        const iframe = document.getElementById('sleep-tracker-frame');
+        const rawCode = document.getElementById('raw-sleep-code').value;
+        const doc = iframe.contentWindow.document;
+        doc.open();
+        doc.write(rawCode);
+        doc.close();
+    });
+
+    const faSubjects = [
+        { name: "Biochemistry", start: 31, end: 92, pages: 62 }, { name: "Immunology", start: 93, end: 120, pages: 28 }, { name: "Microbiology", start: 121, end: 200, pages: 80 }, { name: "Pathology", start: 201, end: 226, pages: 26 }, { name: "Pharmacology", start: 227, end: 254, pages: 28 }, { name: "Public Health Sciences", start: 255, end: 278, pages: 24 }, { name: "Approaching the Organ Systems", start: 280, end: 282, pages: 3 }, { name: "Cardiovascular", start: 283, end: 328, pages: 46 }, { name: "Endocrine", start: 329, end: 362, pages: 34 }, { name: "Gastrointestinal", start: 363, end: 408, pages: 46 }, { name: "Hematology and Oncology", start: 409, end: 448, pages: 40 }, { name: "Musculoskeletal, Skin, Connective", start: 449, end: 498, pages: 50 }, { name: "Neurology and Special Senses", start: 499, end: 570, pages: 72 }, { name: "Psychiatry", start: 571, end: 596, pages: 26 }, { name: "Renal", start: 597, end: 630, pages: 34 }, { name: "Reproductive", start: 631, end: 678, pages: 48 }, { name: "Respiratory", start: 679, end: 708, pages: 30 }
+    ];
+
+    const usmleTopicsData = { "Allergy & Immunology": ["Anaphylaxis and allergic reactions", "Miscellaneous", "Autoimmune diseases", "Transplant medicine", "Immune deficiencies", "Principles of immunology"], "Dermatology": ["Skin and soft tissue infections", "Skin tumors and tumor-like lesions", "Normal structure and function of skin", "Inflammatory dermatoses and bullous diseases", "Disorders of epidermal appendages", "Miscellaneous"], "Cardiovascular System": ["Congenital heart disease", "Aortic and peripheral artery diseases", "Coronary heart disease", "Valvular heart diseases", "Myopericardial diseases", "Cardiac arrhythmias", "Cardiovascular drugs", "Hypertension", "Heart failure and shock", "Normal structure and function of the cardiovascular system"], "Pulmonary & Critical Care": ["Pulmonary infections", "Obstructive lung disease", "Pulmonary vascular disease", "Miscellaneous", "Normal pulmonary structure and function", "Critical care medicine", "Lung cancer", "Interstitial lung disease", "Congenital and developmental anomalies", "Sleep disorders"], "Gastrointestinal & Nutrition": ["Hepatic disorders", "Biliary tract disorders", "Tumors of the GI tract", "Disorders of nutrition", "Intestinal and colorectal disorders", "Congenital and developmental anomalies", "Normal structure and function of the GI tract", "Gastroesophageal disorders", "Miscellaneous", "Pancreatic disorders"], "Hematology & Oncology": ["Hemostasis and thrombosis", "White blood cell disorders", "Platelet disorders", "Red blood cell disorders", "Normal hematologic structure and function", "Principles of oncology", "Transfusion medicine", "Plasma cell disorders"], "Renal, Urinary Systems & Electrolytes": ["Glomerular diseases", "Congenital and developmental anomalies", "Cystic kidney diseases", "Neoplasms of the kidneys and urinary tract", "Diabetes insipidus", "Chronic kidney disease", "Bone metabolism", "Fluid, electrolytes, and acid-base", "Miscellaneous", "Normal structure and function of the kidneys and urinary system", "Nephrolithiasis and urinary tract obstruction", "Acute kidney injury", "Urinary incontinence"], "Nervous System": ["Cerebrovascular disease", "Hydrocephalus", "Neurodegenerative disorders and dementias", "Spinal cord disorders", "Disorders of peripheral nerves and muscles", "CNS infections", "Seizures and epilepsy", "Congenital and developmental anomalies", "Traumatic brain injuries", "Sleep disorders", "Headache", "Normal structure and function of the nervous system", "Miscellaneous", "Tumors of the nervous system", "Anesthesia", "Demyelinating diseases"], "Rheumatology/Orthopedics & Sports": ["Arthritis and spondyloarthropathies", "Autoimmune disorders and vasculitides", "Miscellaneous", "Bone/joint injuries and infections", "Spinal disorders and back pain", "Metabolic bone disorders", "Congenital and developmental anomalies", "Normal structure and function of the musculoskeletal system", "Bone tumors and tumor-like lesions", "Slipped Capital Femoral Epiphysis"], "Infectious Diseases": ["Viral infections", "Tuberculosis", "HIV and sexually transmitted infections", "Parasitic and helminthic infections", "Fungal infections", "Bacterial infections", "Antimicrobial drugs", "Infection control", "Miscellaneous"], "Endocrine, Diabetes & Metabolism": ["Obesity and dyslipidemia", "Hypothalamus and pituitary disorders", "Reproductive endocrinology", "Endocrine tumors", "Congenital and developmental anomalies", "Adrenal disorders", "Miscellaneous", "Diabetes mellitus", "Thyroid disorders", "Normal structure and function of endocrine glands"], "Female Reproductive System & Breast": ["Genitourinary tract infections", "Genital tract tumors and tumor-like lesions", "Normal structure and function of the female reproductive system and breast", "Congenital and developmental anomalies", "Menstrual disorders and contraception", "Breast disorders", "Miscellaneous"], "Male Reproductive System": ["Normal structure and function of the male reproductive system", "Disorders of the male reproductive system"], "Pregnancy, Childbirth & Puerperium": ["Disorders of pregnancy, childbirth, and puerperium", "Normal pregnancy, childbirth, and puerperium"], "Biostatistics & Epidemiology": ["Probability and principles of testing", "Study design and interpretation", "Epidemiology and population health", "Measures and distribution of data", "Miscellaneous"], "Ear, Nose & Throat (ENT)": ["General ENT Topics"], "Psychiatric/Behavioral & Substance Use Disorder": ["Psychotic disorders", "Anxiety and trauma-related disorders", "Substance use disorders", "Mood disorders", "Miscellaneous", "Normal behavior and development", "Eating disorders", "Personality disorders", "Neurodevelopmental disorders", "Somatoform disorders"], "Poisoning & Environmental Exposure": ["Mercury toxicity", "Toxicology", "Environmental exposure"], "Ophthalmology": ["Normal structure and function of the eye and associated structures", "Disorders of the eye and associated structures"], "Social Sciences (Ethics/Legal/Professional)": ["Healthcare policy and economics", "Patient safety", "Miscellaneous", "Communication and interpersonal skills", "Medical ethics and jurisprudence", "System based-practice and quality improvement"], "Miscellaneous (Multisystem)": ["General Multisystem Topics"], "Biochemistry (General Principles)": ["Cell and molecular biology", "Amino acids, proteins, and enzymes", "Bioenergetics and carbohydrate metabolism", "Lipid metabolism", "Miscellaneous"], "Genetics (General Principles)": ["Clinical genetics", "DNA structure, replication, and repair", "RNA structure, synthesis, and processing", "Miscellaneous", "Gene expression and regulation", "Protein synthesis"], "Microbiology (General Principles)": ["Virology", "Mycology", "Bacteriology", "Miscellaneous", "Parasitology"], "Pathology (General Principles)": ["Cellular pathology", "Neoplasia", "Inflammation and repair"], "Pharmacology (General Principles)": ["Drug metabolism and toxicity", "Pharmacokinetics", "Drug receptors and pharmacodynamics", "Miscellaneous"] };
+    const collegeTopicsData = ["attendance & portfolio", "osce", "theoretical", "final"];
+    let loggedPages = JSON.parse(localStorage.getItem('doctorX_faPages')) || [];
+    let collegeStatic = JSON.parse(localStorage.getItem('doctorX_collegeStatic')) || [ { id: 'dyn1', name: 'College Dynamic 1 file', done: false, time: null }, { id: 'stat1', name: 'College Static 1 file', done: false, time: null }, { id: 'theo1', name: 'College Theo 1 file', done: false, time: null } ];
+    let collegeCustom = JSON.parse(localStorage.getItem('doctorX_collegeCustom')) || [];
+    const defaultCategories = ["USMLE", "UWorld", "College", "Anki", "Medical Teaching Projects", "Clinical Data Analysis", "Medical Writing", "US Healthcare System", "Communication & Speaking", "Personal Branding", "Research", "Language Learning", "Programming", "Freelancing", "New Skills", "Recovery", "Islamic Studies", "Quran"];
+    const coreStudyCategories = ["USMLE", "UWorld", "College", "Anki"];
+    const getTodayKey = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
+    const todayKey = getTodayKey();
+    let allLogs = JSON.parse(localStorage.getItem('missionControlLogs')) || {};
+    let subtopicLogs = JSON.parse(localStorage.getItem('missionControlSubtopics')) || {};
+    let studyZoneData = JSON.parse(localStorage.getItem('missionControlZone')) || { isActive: false, lastActive: null };
+    if (!studyZoneData.lastActive) { studyZoneData.lastActive = new Date().toISOString(); localStorage.setItem('missionControlZone', JSON.stringify(studyZoneData)); }
+    if (!allLogs[todayKey]) { allLogs[todayKey] = {}; defaultCategories.forEach(cat => allLogs[todayKey][cat] = 0); }
+    if (!subtopicLogs[todayKey]) subtopicLogs[todayKey] = {};
+    let timeData = allLogs[todayKey];
+    let currentDisplayDate = new Date();
+
+    function init() { applyDayTheme(); renderFAPages(); renderCollegeTasks(); updateProgressBars(); renderZoneHistory(); updateStudyZoneUI(); renderReport(); renderCalendar(); document.getElementById('timer-category').addEventListener('change', toggleSubtopicInput); document.getElementById('manual-category').addEventListener('change', toggleSubtopicInput); document.getElementById('timer-category').dispatchEvent(new Event('change')); document.getElementById('manual-category').dispatchEvent(new Event('change')); updateClock(); setInterval(updateClock, 1000); }
+    function applyDayTheme() { const day = new Date().getDay(); if (day >= 4 && day <= 6) { document.body.classList.add('pink-theme'); } else { document.body.classList.remove('pink-theme'); } }
+    function updateSubtopicDropdown(selectElement, category) { const currentVal = selectElement.value; selectElement.innerHTML = '<option value="">-- Select Topic/Subtopic --</option>'; if (category === 'USMLE' || category === 'UWorld') { for (const [topic, subtopics] of Object.entries(usmleTopicsData)) { const optGroup = document.createElement('optgroup'); optGroup.label = topic; subtopics.forEach(sub => { const opt = document.createElement('option'); opt.value = `${topic} - ${sub}`; opt.textContent = sub; optGroup.appendChild(opt); }); selectElement.appendChild(optGroup); } selectElement.style.display = 'block'; } else if (category === 'College') { collegeTopicsData.forEach(sub => { const opt = document.createElement('option'); opt.value = sub; opt.textContent = sub.charAt(0).toUpperCase() + sub.slice(1); selectElement.appendChild(opt); }); selectElement.style.display = 'block'; } else { selectElement.style.display = 'none'; } if (currentVal) { for (let i = 0; i < selectElement.options.length; i++) { if (selectElement.options[i].value === currentVal) { selectElement.selectedIndex = i; break; } } } }
+    function toggleSubtopicInput(e) { const val = e.target.value; if (e.target.id === 'timer-category') updateSubtopicDropdown(document.getElementById('timer-subtopic'), val); else if (e.target.id === 'manual-category') updateSubtopicDropdown(document.getElementById('manual-subtopic'), val); }
+    function updateClock() { const now = new Date(); const options = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' }; applyDayTheme(); document.getElementById('current-date').innerHTML = `${now.toLocaleDateString('en-US', options)} &nbsp;|&nbsp; <strong>Week ${getWeekNumber(now)}</strong>`; document.getElementById('current-time').textContent = now.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', second:'2-digit' }); if (studyZoneData.lastActive) { const last = new Date(studyZoneData.lastActive); const diffSecs = Math.floor((now - last) / 1000); const h = Math.floor(diffSecs / 3600); const m = Math.floor((diffSecs % 3600) / 60); const s = diffSecs % 60; const durationEl = document.getElementById('zone-duration'); if (studyZoneData.isActive) { durationEl.innerHTML = `🟢 Online for: ${h}h ${m}m ${s}s`; durationEl.style.color = "#4caf50"; } else { durationEl.innerHTML = `🔴 Offline for: ${h}h ${m}m ${s}s`; durationEl.style.color = "#f44336"; } } }
+    function getWeekNumber(d) { const start = new Date(d.getFullYear(), 0, 1); return Math.floor((((d - start) / 86400000) + start.getDay() + 1) / 7); }
+    function getStartOfWeek() { const d = new Date(); const day = d.getDay(); const diff = d.getDate() - day + (day === 0 ? -6 : 1); const start = new Date(d.setDate(diff)); start.setHours(0,0,0,0); return start.getTime(); }
+    function getCurrentTimeShort() { return new Date().toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', weekday: 'short' }); }
+    function toggleFATable() { const div = document.getElementById('faContentTableDiv'); div.style.display = div.style.display === 'block' ? 'none' : 'block'; }
+    function getSubjectForPage(page) { for (let sub of faSubjects) { if (page >= sub.start && page <= sub.end) return sub.name; } return "Unknown Section"; }
+    
+    // RANGE LOGIC UPDATED
+    function addFAPage() {
+        const pageInput = document.getElementById('pageInput');
+        const val = pageInput.value.trim();
+        if (!val) return alert("Please enter a valid page number or range.");
+        let pagesToAdd = [];
+        if (val.includes('-')) {
+            const parts = val.split('-');
+            const start = parseInt(parts[0].trim());
+            const end = parseInt(parts[1].trim());
+            if (isNaN(start) || isNaN(end) || start > end) return alert("Invalid range. Use format 285-290.");
+            for (let i = start; i <= end; i++) pagesToAdd.push(i);
+        } else {
+            const singlePage = parseInt(val);
+            if (isNaN(singlePage)) return alert("Please enter a valid page number.");
+            pagesToAdd.push(singlePage);
+        }
+        let addedCount = 0;
+        const now = Date.now();
+        const timeAdded = getCurrentTimeShort();
+        pagesToAdd.forEach(pageNum => {
+            if (!loggedPages.find(p => p.page === pageNum)) {
+                loggedPages.push({ page: pageNum, subject: getSubjectForPage(pageNum), bnb: false, anki: false, uworld: false, timeAdded: timeAdded, timestamp: now });
+                addedCount++;
+            }
+        });
+        if (addedCount === 0) alert("Pages already logged!");
+        pageInput.value = '';
+        saveFADailyData();
+        renderFAPages();
+        updateProgressBars();
+    }
+
+    function toggleFACheckbox(page, type) { const pageObj = loggedPages.find(p => p.page === page); if (pageObj) { pageObj[type] = !pageObj[type]; saveFADailyData(); } }
+    function deleteFAPage(page) { loggedPages = loggedPages.filter(p => p.page !== page); saveFADailyData(); renderFAPages(); updateProgressBars(); }
+    function renderFAPages() { const tbody = document.getElementById('faTableBody'); tbody.innerHTML = ''; loggedPages.sort((a, b) => a.page - b.page).forEach(p => { const timeStr = p.timeAdded ? `<span class="timestamp">${p.timeAdded}</span>` : ''; tbody.innerHTML += `<tr><td><strong>${p.page}</strong></td><td>${p.subject}</td><td>${timeStr}</td><td class="checkbox-cell"><input type="checkbox" ${p.bnb ? 'checked' : ''} onchange="toggleFACheckbox(${p.page}, 'bnb')"></td><td class="checkbox-cell"><input type="checkbox" ${p.anki ? 'checked' : ''} onchange="toggleFACheckbox(${p.page}, 'anki')"></td><td class="checkbox-cell"><input type="checkbox" ${p.uworld ? 'checked' : ''} onchange="toggleFACheckbox(${p.page}, 'uworld')"></td><td><button class="delete-btn" onclick="deleteFAPage(${p.page})">X</button></td></tr>`; }); }
+    function renderFATableWithProgress() {
+        const tbody = document.getElementById('refTableBody'); tbody.innerHTML = ''; let totalFAPages = 0; let totalLoggedFAPages = 0;
+        faSubjects.forEach(sub => { const loggedInSub = loggedPages.filter(p => p.page >= sub.start && p.page <= sub.end).length; const percent = Math.round((loggedInSub / sub.pages) * 100); totalFAPages += sub.pages; totalLoggedFAPages += loggedInSub; tbody.innerHTML += `<tr><td>${sub.name}</td><td>${sub.start} - ${sub.end}</td><td style="text-align: center;">${loggedInSub} / ${sub.pages}</td><td><div class="mini-bar"><div class="mini-bar-fill" style="width: ${percent > 100 ? 100 : percent}%;"></div></div><span style="font-size: 0.85rem;">${percent}%</span></td></tr>`; });
+        const overallPercent = Math.round((totalLoggedFAPages / totalFAPages) * 100) || 0;
+        tbody.innerHTML += `<tr style="font-weight: bold; background: rgba(0,0,0,0.4); border-top: 2px solid var(--accent-color);"><td colspan="2" style="text-align: right; color: var(--accent-color);">Overall FA Progress:</td><td style="text-align: center; color: var(--accent-color);">${totalLoggedFAPages} / ${totalFAPages}</td><td><div class="mini-bar"><div class="mini-bar-fill" style="width: ${overallPercent > 100 ? 100 : overallPercent}%; background: var(--accent-color);"></div></div><span style="color: var(--accent-color); font-size: 0.85rem;">${overallPercent}%</span></td></tr>`;
+        let overallEmoji = "🧱🗽 (Foundation Phase)"; if (overallPercent >= 100) overallEmoji = "🗽🎆🇺🇸 (USMLE Dream Achieved!)"; else if (overallPercent >= 75) overallEmoji = "🗽✨ (City in Sight)"; else if (overallPercent >= 50) overallEmoji = "🚢🗽 (Crossing the Atlantic)"; else if (overallPercent > 0) overallEmoji = "🗺️🗽 (Planning the Journey)"; else overallEmoji = "🗽 (Start your journey)"; document.getElementById('overall-emoji').innerText = overallEmoji;
+    }
+    function handleTaskToggle(task) { task.done = !task.done; task.time = task.done ? getCurrentTimeShort() : null; saveFADailyData(); renderCollegeTasks(); updateProgressBars(); }
+    function toggleCollegeStatic(id) { const task = collegeStatic.find(t => t.id === id); if(task) handleTaskToggle(task); }
+    function toggleCollegeCustom(id) { const task = collegeCustom.find(t => t.id === id); if(task) handleTaskToggle(task); }
+    function addCustomCollegeTask() { const input = document.getElementById('customTaskInput'); const val = input.value.trim(); if (!val) return; collegeCustom.push({ id: Date.now(), name: val, done: false, time: null }); input.value = ''; saveFADailyData(); renderCollegeTasks(); updateProgressBars(); }
+    function deleteCollegeCustomTask(id) { collegeCustom = collegeCustom.filter(t => t.id !== id); saveFADailyData(); renderCollegeTasks(); updateProgressBars(); }
+    function resetDailyTasks() { if(confirm("Start a new day?")) { collegeStatic.forEach(t => { t.done = false; t.time = null; }); collegeCustom.forEach(t => { t.done = false; t.time = null; }); saveFADailyData(); renderCollegeTasks(); updateProgressBars(); } }
+    function renderCollegeTasks() { const renderTask = (t, isCustom) => `<div class="task-item"><input type="checkbox" ${t.done ? 'checked' : ''} onchange="${isCustom ? `toggleCollegeCustom(${t.id})` : `toggleCollegeStatic('${t.id}')`}"><span style="margin-left: 10px; ${t.done ? 'text-decoration: line-through; color: #888;' : ''}">${t.name}</span>${t.time ? `<span class="timestamp">Done at: ${t.time}</span>` : ''}${isCustom ? `<button class="delete-btn" onclick="deleteCollegeCustomTask(${t.id})">X</button>` : ''}</div>`; document.getElementById('staticCollegeTasks').innerHTML = collegeStatic.map(t => renderTask(t, false)).join(''); document.getElementById('customCollegeTasks').innerHTML = collegeCustom.map(t => renderTask(t, true)).join(''); }
+    function updateProgressBars() { loggedPages.forEach(p => { if (!p.timestamp) p.timestamp = Date.now(); }); const startOfWeek = getStartOfWeek(); const weeklyPagesCount = loggedPages.filter(p => p.timestamp >= startOfWeek).length; let currentDayIndex = new Date().getDay() - 1; if (currentDayIndex === -1) currentDayIndex = 6; const dailyMax = [6, 6, 5, 2, 2, 2, 5]; let expectedCumulative = 0; for(let i = 0; i <= currentDayIndex; i++) { expectedCumulative += dailyMax[i]; } if(expectedCumulative === 0) expectedCumulative = 1; const performanceRatio = weeklyPagesCount / expectedCumulative; let weeklyEmoji = "🛌🗽 (Off Track)"; if (performanceRatio >= 1.0) weeklyEmoji = "🗽🔥 (On Target!)"; else if (performanceRatio >= 0.75) weeklyEmoji = "🏃🗽 (Catching Up)"; else if (performanceRatio >= 0.5) weeklyEmoji = "🚶🗽 (Lagging)"; else if (weeklyPagesCount > 0) weeklyEmoji = "🧳🗽 (Start Moving)"; document.getElementById('weekly-emoji').innerText = weeklyEmoji; let usmlePercent = Math.round((weeklyPagesCount / 28) * 100); document.getElementById('faCountWeekly').innerText = weeklyPagesCount; document.getElementById('usmlePercent').innerText = `${usmlePercent}%`; const barElement = document.getElementById('usmleBar'); barElement.style.width = `${usmlePercent > 100 ? 100 : usmlePercent}%`; if (weeklyPagesCount >= expectedCumulative) { barElement.style.background = "var(--success)"; } else if (performanceRatio >= 0.5) { barElement.style.background = "#ff9800"; } else { barElement.style.background = "var(--danger-color)"; } renderFATableWithProgress(); const totalCollege = collegeStatic.length + collegeCustom.length; const doneCollege = [...collegeStatic, ...collegeCustom].filter(t => t.done).length; let fomscuPercent = totalCollege === 0 ? 0 : Math.round((doneCollege / totalCollege) * 100); document.getElementById('collegeCount').innerText = doneCollege; document.getElementById('collegeTotal').innerText = totalCollege; document.getElementById('fomscuPercent').innerText = `${fomscuPercent}%`; document.getElementById('fomscuBar').style.width = `${fomscuPercent}%`; }
+    function saveFADailyData() { localStorage.setItem('doctorX_faPages', JSON.stringify(loggedPages)); localStorage.setItem('doctorX_collegeStatic', JSON.stringify(collegeStatic)); localStorage.setItem('doctorX_collegeCustom', JSON.stringify(collegeCustom)); }
+    function renderZoneHistory() { const tableEl = document.getElementById('zone-history-table'); let zoneHistory = JSON.parse(localStorage.getItem('missionControlZoneHistory')) || []; if (zoneHistory.length === 0) { tableEl.innerHTML = '<tr><td style="text-align:center; color:#666; padding: 15px;">No sessions recorded.</td></tr>'; return; } const groupedHistory = {}; zoneHistory.forEach(item => { const dateObj = new Date(item.start); const dateStr = dateObj.toLocaleDateString('en-US', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' }); if (!groupedHistory[dateStr]) groupedHistory[dateStr] = []; groupedHistory[dateStr].push(item); }); let html = ''; for (const [date, items] of Object.entries(groupedHistory)) { html += `<tr style="background-color: rgba(0,0,0,0.3);"><th colspan="4" style="text-align: left; padding: 8px; color: var(--accent-color);">${date}</th></tr>`; items.forEach(item => { html += `<tr><td>${item.type === "Study Zone" ? '🟢' : '🔴'}</td><td>${new Date(item.start).toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'})}</td><td>${new Date(item.end).toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'})}</td><td>${item.duration}</td></tr>`; }); } tableEl.innerHTML = html; }
+    function updateStudyZoneUI() { const btn = document.getElementById('toggle-zone-btn'); const status = document.getElementById('study-zone-status'); const lastActive = document.getElementById('last-active-time'); if (studyZoneData.isActive) { status.innerHTML = `<strong>Status:</strong> <span style="color: #4caf50;">🟢 In Study Zone</span>`; btn.textContent = "Exit Study Zone"; btn.className = "btn-stop"; if (studyZoneData.lastActive) lastActive.innerHTML = `Entered at: ${new Date(studyZoneData.lastActive).toLocaleTimeString()}`; } else { status.innerHTML = `<strong>Status:</strong> <span style="color: #f44336;">🔴 Offline</span>`; btn.textContent = "Enter Study Zone"; btn.className = "btn-start"; if (studyZoneData.lastActive) lastActive.innerHTML = `Went Offline at: ${new Date(studyZoneData.lastActive).toLocaleTimeString()}`; } }
+    function toggleStudyZone() { const now = new Date(); const previousState = studyZoneData.isActive ? "Study Zone" : "Offline"; const startTime = new Date(studyZoneData.lastActive || now); const diffSecs = Math.floor((now - startTime) / 1000); if (diffSecs > 1) { let zoneHistory = JSON.parse(localStorage.getItem('missionControlZoneHistory')) || []; zoneHistory.unshift({ type: previousState, start: startTime.toISOString(), end: now.toISOString(), duration: `${Math.floor(diffSecs/3600)}h ${Math.floor((diffSecs%3600)/60)}m ${diffSecs%60}s` }); if (zoneHistory.length > 50) zoneHistory.pop(); localStorage.setItem('missionControlZoneHistory', JSON.stringify(zoneHistory)); } studyZoneData.isActive = !studyZoneData.isActive; studyZoneData.lastActive = now.toISOString(); localStorage.setItem('missionControlZone', JSON.stringify(studyZoneData)); updateStudyZoneUI(); renderZoneHistory(); updateClock(); }
+    function formatMins(mins) { return Math.floor(mins / 60) > 0 ? `${Math.floor(mins / 60)}h ${mins % 60}m` : `${mins % 60}m`; }
+    function saveMissionTimeData() { allLogs[todayKey] = timeData; localStorage.setItem('missionControlLogs', JSON.stringify(allLogs)); localStorage.setItem('missionControlSubtopics', JSON.stringify(subtopicLogs)); renderReport(); renderCalendar(); }
+    function logSubtopicData(category, subtopicName, minutes) { if (!subtopicName) return; if (!subtopicLogs[todayKey]) subtopicLogs[todayKey] = {}; if (!subtopicLogs[todayKey][category]) subtopicLogs[todayKey][category] = {}; subtopicLogs[todayKey][category][subtopicName] = (subtopicLogs[todayKey][category][subtopicName] || 0) + minutes; }
+    function renderReport() { const tbody = document.getElementById('report-body'); tbody.innerHTML = ''; let distinctCategories = new Set(defaultCategories); for (const dateKey in allLogs) { Object.keys(allLogs[dateKey]).forEach(cat => distinctCategories.add(cat)); } distinctCategories.forEach(category => { let todayMinutes = timeData[category] || 0; let allTimeMinutes = 0; for (const dateKey in allLogs) { if (allLogs[dateKey][category]) allTimeMinutes += allLogs[dateKey][category]; } if (allTimeMinutes > 0 || defaultCategories.includes(category)) { const tr = document.createElement('tr'); if (coreStudyCategories.some(c => category.includes(c))) tr.className = "row-pink"; tr.innerHTML = `<td><strong>${category}</strong></td><td>${formatMins(todayMinutes)}</td><td>${formatMins(allTimeMinutes)}</td>`; tbody.appendChild(tr); } }); }
+    function renderCalendar() { const calContainer = document.getElementById('calendar-grid'); calContainer.innerHTML = ''; let grandTotalMinutes = 0; for (const dateKey in allLogs) { grandTotalMinutes += Object.values(allLogs[dateKey]).reduce((a, b) => a + b, 0); } document.getElementById('grand-total-display').textContent = `${Math.floor(grandTotalMinutes / 60)}h ${grandTotalMinutes % 60}m`; const year = currentDisplayDate.getFullYear(), month = currentDisplayDate.getMonth(); document.getElementById('calendar-month-year').textContent = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"][month] + " " + year; const daysInMonth = new Date(year, month + 1, 0).getDate(); for (let i = 0; i < new Date(year, month, 1).getDay(); i++) calContainer.appendChild(document.createElement('div')); for(let i=1; i<=daysInMonth; i++) { const dateStr = `${year}-${String(month + 1).padStart(2, '0')}-${String(i).padStart(2, '0')}`; let dailyTotalMins = 0; let coreStudyMins = 0; if(allLogs[dateStr]) { for (const [cat, mins] of Object.entries(allLogs[dateStr])) { dailyTotalMins += mins; if (coreStudyCategories.some(c => cat.includes(c))) coreStudyMins += mins; } } let bgColor = '#f44336'; if (coreStudyMins > 0 && coreStudyMins <= 120) bgColor = '#ff9800'; else if (coreStudyMins > 120 && coreStudyMins <= 240) bgColor = '#fbc02d'; else if (coreStudyMins > 240 && coreStudyMins <= 360) bgColor = '#4caf50'; else if (coreStudyMins > 360 && coreStudyMins <= 480) bgColor = '#2196f3'; else if (coreStudyMins > 480) bgColor = '#9c27b0'; const cellDate = new Date(year, month, i); const todayDate = new Date(); todayDate.setHours(0,0,0,0); if(cellDate > todayDate) bgColor = 'rgba(0,0,0,0.3)'; const cell = document.createElement('div'); cell.className = 'calendar-cell'; cell.style.backgroundColor = bgColor; cell.onclick = () => openDailyReport(dateStr); cell.innerHTML = `<div class="cal-day">${i}</div><div class="cal-time">${dailyTotalMins > 0 ? formatMins(dailyTotalMins) : `0h`}</div>`; if (dateStr === todayKey) { cell.style.border = '3px solid #fff'; cell.style.boxShadow = '0 0 15px rgba(255, 255, 255, 0.8)'; } calContainer.appendChild(cell); } }
+    function openDailyReport(dateStr) { const modal = document.getElementById('daily-report-overlay'); document.getElementById('daily-report-title').textContent = `Mission Report: ${dateStr}`; const tbody = document.getElementById('daily-report-body'); tbody.innerHTML = ''; if(allLogs[dateStr]) { for (const [cat, mins] of Object.entries(allLogs[dateStr])) { if (mins > 0) tbody.innerHTML += `<tr><td><strong>${cat}</strong></td><td>${formatMins(mins)}</td></tr>`; } } modal.style.display = 'flex'; }
+    function closeDailyReport() { document.getElementById('daily-report-overlay').style.display = 'none'; }
+    function addManualTime() { const category = document.getElementById('manual-category').value; const minutes = parseInt(document.getElementById('manual-minutes').value); if (!isNaN(minutes) && minutes > 0) { timeData[category] = (timeData[category] || 0) + minutes; saveMissionTimeData(); document.getElementById('manual-minutes').value = ''; } }
+    function startTimer() { const inputMinutes = parseInt(document.getElementById('timer-minutes').value); currentCategory = document.getElementById('timer-category').value; if (isNaN(inputMinutes) || inputMinutes <= 0) return; initialMinutes = inputMinutes; secondsRemaining = inputMinutes * 60; startBtn.disabled = true; stopBtn.disabled = false; countdownInterval = setInterval(() => { secondsRemaining--; timerDisplay.textContent = `${Math.floor(secondsRemaining / 60).toString().padStart(2, '0')}:${(secondsRemaining % 60).toString().padStart(2, '0')}`; if (secondsRemaining <= 0) { clearInterval(countdownInterval); startContinuousAlarm(); } }, 1000); }
+    function dismissAlarm() { document.getElementById('alarm-overlay').style.display = 'none'; timeData[currentCategory] = (timeData[currentCategory] || 0) + initialMinutes; saveMissionTimeData(); resetTimerUI(); }
+    function stopTimer() { clearInterval(countdownInterval); resetTimerUI(); }
+    function resetTimerUI() { startBtn.disabled = false; stopBtn.disabled = true; timerDisplay.textContent = "Stopped"; }
+    init();
+</script>
+
+</body>
+</html>
